@@ -1,4 +1,5 @@
 import React, { createContext ,useState , useEffect} from "react";// React → for JSX createContext → to create a global storage,useState → 
+import { API_URL } from '../api';
 // to manage cart state
 
 export const ShopContext = createContext(null);//Create a global box called ShopContext which can store data for the whole app”
@@ -33,13 +34,13 @@ const ShopContextProvider = (props) => {//This is a wrapper component Everything
 
  useEffect(() => {
 
-    fetch('http://localhost:4000/allproducts')
+    fetch(`${API_URL}/allproducts`)
         .then((response) => response.json())
         .then((data) => setAll_Product(data));
 
     if (localStorage.getItem('auth-token')) {
 
-        fetch('http://localhost:4000/getcart', {
+        fetch(`${API_URL}/getcart`, {
             method: 'POST',
             headers: {
                 Accept: 'application/form-data',
@@ -57,7 +58,7 @@ const ShopContextProvider = (props) => {//This is a wrapper component Everything
   const addToCart = (itemId) => {
     setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] + 1 }));
       if (localStorage.getItem('auth-token')) { //checking if the user logged in
-        fetch('http://localhost:4000/addtocart', {
+        fetch(`${API_URL}/addtocart`, {
             method: 'POST',
             headers: {
                 Accept: 'application/form-data',
@@ -75,7 +76,7 @@ const ShopContextProvider = (props) => {//This is a wrapper component Everything
   const removeFromCart = (itemId) => {
     setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] - 1 }));
       if (localStorage.getItem('auth-token')) { //checking if the user logged in
-        fetch('http://localhost:4000/removefromcart', {
+        fetch(`${API_URL}/removefromcart`, {
             method: 'POST',
             headers: {
                 Accept: 'application/form-data',

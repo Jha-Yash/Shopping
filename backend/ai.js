@@ -238,7 +238,7 @@ function registerAiRoutes(app, Product) {
       const productCards = products.map((p) => ({
         id: p.id,
         name: p.name,
-        image: p.image,
+        image: req.app.locals.fixImageUrl ? req.app.locals.fixImageUrl(req, p.image) : p.image,
         category: p.category,
         new_price: p.new_price,
         old_price: p.old_price,

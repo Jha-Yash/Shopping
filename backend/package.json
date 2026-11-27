@@ -3,18 +3,23 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "dev": "node --watch index.js"
   },
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@google/genai": "^2.29.1",
+    "@vercel/blob": "^2.9.0",
     "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.1.4",
-    "multer": "^2.0.2",
-    "@google/genai": "^2.29.1",
-    "dotenv": "^17.2.3"
+    "multer": "^2.0.2"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

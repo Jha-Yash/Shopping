@@ -1,6 +1,7 @@
 require("dotenv").config(); // loads backend/.env (MONGO_URI, GEMINI_API_KEY, ...)
 //initializing dependecies and modules
-const port=4000;
+const port=process.env.PORT || 4000;
+const JWT_SECRET=process.env.JWT_SECRET || 'secret_ecom';
 const express=require("express");//for creating API
 const app =express();//created app instance using express
 const mongoose=require("mongoose");// for databases ,Connects Node.js to MongoDB and defines schemas
@@ -11,6 +12,7 @@ const cors=require("cors");//using this we can add permision to our appli. to ac
 //Without it → browser blocks API calls
 const { error } = require("console");
 const { type } = require("os");
+app.set('trust proxy', true);//so req.protocol / req.ip are correct behind Vercel
 app.use(cors());
 app.use(express.json());
 //database connection with mongodb
@@ -22,6 +24,13 @@ mongoose
 
 //API Creation
 
+// Public URL of this server (BASE_URL env var, or worked out from the request)
+const baseUrl=(req)=>process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
+// Products saved during local development have http://localhost:4000 image URLs; point them at this server
+const fixImageUrl=(req,url)=>typeof url==='string'?url.replace(/^https?:\/\/localhost:\d+/,baseUrl(req)):url;
+app.locals.fixImageUrl=fixImageUrl;
+const fixImages=(req,products)=>products.map(p=>{const o=p.toObject();o.image=fixImageUrl(req,o.image);return o;});
+
 app.get("/",(req,res)=>{
     res.send("Express is Running")
 })
@@ -29,23 +38,36 @@ app.get("/",(req,res)=>{
 //Image Storage Engine - You are allowing your server to receive an image, save it on disk, and give back a URL to access it.
 
 const Storage=multer.diskStorage({ //multer.diskStorage(...) — “Where & how to save image You are telling multer:“When someone uploads a file:Save it inside upload/images Give it a unique name”
-    destination:'./upload/images',
+    destination:path.join(__dirname,'upload/images'),
     filename:(req,file,cb)=>{//You are generating a unique filename so files don’t overwrite each other.
         return cb(null,`${file.fieldname}_${Date.now()}${path.extname(file.originalname)}`)//file.fieldname → name used in Postman / frontend (product)Date.now() → current timestamppath.extname(...) → keeps .png, .jpg, etc.
     }
 })
 
-const upload=multer({storage:Storage}) //“Create an upload handler using the rules we just defined.”This upload is now a middleware.
+// On Vercel the disk is read-only, so when a Vercel Blob token is set, images go to Vercel Blob instead
+const useBlob=!!process.env.BLOB_READ_WRITE_TOKEN;
+const upload=multer({storage:useBlob?multer.memoryStorage():Storage}) //“Create an upload handler using the rules we just defined.”This upload is now a middleware.
 
 //Creating Uplaod Endpoint for images
-app.use("/images",express.static('upload/images'))//express.static — “Make images publicly accessible” ,“If someone opens /images/filename.png,serve the file from upload/images.” 
+app.use("/images",express.static(path.join(__dirname,'upload/images')))//express.static — “Make images publicly accessible” ,“If someone opens /images/filename.png,serve the file from upload/images.” 
 // So this URL works in browser: http://localhost:4000/images/product_1705734523456.png
 //Without this line → image exists on disk but browser can’t access it.
-app.post("/upload",upload.single('product'),(req,res)=>{//API to upload image //keyname product type: multipart/form-data
-res.json({
-    success:1,
-    image_url:`http://localhost:${port}/images/${req.file.filename}`
-})
+app.post("/upload",upload.single('product'),async (req,res)=>{//API to upload image //keyname product type: multipart/form-data
+  try{
+    if(useBlob){
+      const { put }=require("@vercel/blob");
+      const name=`images/${req.file.fieldname}_${Date.now()}${path.extname(req.file.originalname)}`;
+      const blob=await put(name,req.file.buffer,{access:'public',contentType:req.file.mimetype});
+      return res.json({success:1,image_url:blob.url});
+    }
+    res.json({
+      success:1,
+      image_url:`${baseUrl(req)}/images/${req.file.filename}`
+    })
+  }catch(err){
+    console.log(err);
+    res.status(500).json({success:0,errors:"Image upload failed"});
+  }
 })
 // 🧠 What happens when you hit /upload?
 // Step-by-step flow:// Client (Postman / React) sends a file// key name: product// type: multipart/form-data// upload.single('product')
@@ -146,7 +168,7 @@ console.log("Removed");
 app.get('/allproducts', async (req, res) => {
  let products =await Product.find({});
 console.log("all products fetched");
-  res.send(products);
+  res.send(fixImages(req,products));
 });
 
 
@@ -195,7 +217,7 @@ app.post('/signup',async (req,res)=>{
       id:user.id
     }
   }
-  const token= jwt.sign(data,'secret_ecom');
+  const token= jwt.sign(data,JWT_SECRET);
   res.json({success:true,token})
 
 })
@@ -212,7 +234,7 @@ app.post('/login',async (req,res)=>{
       id:user.id
     }
   }
-  const token= jwt.sign(data,'secret_ecom');
+  const token= jwt.sign(data,JWT_SECRET);
   res.json({success:true,token})
     }else{
       res.json({success:false,errors:"Wrong Password"})
@@ -230,7 +252,7 @@ app.get('/newcollections', async (req, res) => {
     let newcollection = products.slice(1).slice(-8);//added 8 newly added product to new collection
 
     console.log("NewCollection Fetched");
-    res.send(newcollection);
+    res.send(fixImages(req,newcollection));
 });
 
  // creating endpoint for poppular in women section
@@ -239,7 +261,7 @@ app.get('/popularinwomen', async (req, res) => {
     let popular_in_women = products.slice(0, 4);
 
     console.log("Popular in women fetched");
-    res.send(popular_in_women);
+    res.send(fixImages(req,popular_in_women));
 });
 
 // creating middleware to fetch user
@@ -254,7 +276,7 @@ const fetchUser = async (req, res, next) => {
     }
     else {
         try {
-            const data = jwt.verify(token, 'secret_ecom');
+            const data = jwt.verify(token, JWT_SECRET);
 
             req.user = data.user;
 
@@ -322,6 +344,8 @@ app.post('/getcart', fetchUser, async (req, res) => {
     res.json(userData.cartData);
 });
 
+// Run a normal server locally; on Vercel the app is exported and run as a serverless function
+if(require.main===module){
 app.listen(port,(error)=>{
     if(!error){
         console.log("server running on port"+port)
@@ -329,3 +353,6 @@ app.listen(port,(error)=>{
         console.log("Error : "+error)
     }
 })
+}
+
+module.exports=app;

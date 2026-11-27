@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import './AddProduct.css'
 import upload_area from '../../assets/upload_area.svg'
+import { API_URL } from '../../config';
 
 const AddProduct = () => {
   const [image,setImage]=useState(false);
@@ -22,7 +23,7 @@ const AddProduct = () => {
     }
     setGenerating(true);
     try {
-      const resp = await fetch('http://localhost:4000/api/ai/generate-description', {
+      const resp = await fetch(`${API_URL}/api/ai/generate-description`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -60,7 +61,7 @@ const Add_Product = async () => {
     let formData = new FormData();
     formData.append('product', image);
 
-    await fetch('http://localhost:4000/upload', {
+    await fetch(`${API_URL}/upload`, {
         method: 'POST',
         headers: {
             Accept: 'application/json',
@@ -74,7 +75,7 @@ if (responseData.success) {
     product.image = responseData.image_url;
     console.log(product);
 
-    await fetch('http://localhost:4000/addproduct', {
+    await fetch(`${API_URL}/addproduct`, {
         method: 'POST',
         headers: {
             Accept: 'application/json',
