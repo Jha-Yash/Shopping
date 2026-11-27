@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import './NewCollections.css'
 
 import Item from '../Item/Item'

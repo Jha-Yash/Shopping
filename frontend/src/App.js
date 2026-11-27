@@ -7,6 +7,8 @@ import Product from "./Pages/Product";
 import Cart from "./Pages/Cart";
 import LoginSignup from "./Pages/LoginSignup";
 import Footer from "./Components/Footer/Footer";
+import Compare from "./Components/Compare/Compare";
+import ChatWidget from "./Components/ChatWidget/ChatWidget";
 import men_banner from "./Components/Assets/banner_mens.png"
 import women_banner from "./Components/Assets/banner_women.png"
 import kid_banner from "./Components/Assets/banner_kids.png"
@@ -27,6 +29,8 @@ function App() {
           <Route path="/login" element={<LoginSignup />} />
         </Routes>
         <Footer></Footer>
+        <Compare />
+        <ChatWidget />
       </BrowserRouter>
     </div>
   );

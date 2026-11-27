@@ -1,3 +1,4 @@
+require("dotenv").config(); // loads backend/.env (MONGO_URI, GEMINI_API_KEY, ...)
 //initializing dependecies and modules
 const port=4000;
 const express=require("express");//for creating API
@@ -13,8 +14,9 @@ const { type } = require("os");
 app.use(cors());
 app.use(express.json());
 //database connection with mongodb
+// The connection string now lives in backend/.env (MONGO_URI) instead of the source code
 mongoose
-  .connect("mongodb+srv://yashjha:Yashjha%4088@cluster0.umblvhw.mongodb.net/e-commerce")
+  .connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
   .catch((err) => console.log(err));
 
@@ -79,6 +81,10 @@ const Product=mongoose.model("Product",{
         type:Number,
         required:true
  },
+ description:{
+        type:String,
+        default:""
+ },
  date:{
        type:Date,
        default:Date.now
@@ -89,6 +95,9 @@ const Product=mongoose.model("Product",{
  }
 
 })
+// AI endpoints (Gemini): /api/ai/generate-description, /api/ai/compare, /api/ai/assistant
+require("./ai")(app, Product);
+
 //1️⃣ Why do we need Upload API if we already have Add Product API?Because image ≠ product data.Think like this (real-world analogy):
 // Upload API → “Upload photo to server & give me its URL”
 // Add Product API → “Save product details in mongo database using that image URL”// They do two different jobs.
@@ -112,6 +121,7 @@ app.post('/addproduct', async (req, res) => {
     category: req.body.category,
     new_price: req.body.new_price,
     old_price: req.body.old_price,
+    description: req.body.description || "",
   });
 console.log(product)
   await product.save();//save hone mai time lg skta isliye await use

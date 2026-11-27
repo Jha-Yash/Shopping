@@ -13,7 +13,13 @@ const Product = () => {
   const product = all_product.find(
     (e) => e.id === Number(productId)//e.id mtlb poore array ki id traverse krega jo prdocut id sai match vo product mai save
   );
-
+  if (!product) {
+    return (
+      <p style={{ padding: "40px", textAlign: "center" }}>
+        {all_product.length === 0 ? "Loading product..." : "Product not found"}
+      </p>
+    );
+  }
   return (
     <div>
       <BreadCrums product={product} /> {/*Breadcrumb → component that shows navigation path*/}

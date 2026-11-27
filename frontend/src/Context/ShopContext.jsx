@@ -16,6 +16,20 @@ const ShopContextProvider = (props) => {//This is a wrapper component Everything
 
   const [cartItems, setCartItems] = useState(getDefaultCart());// Global cart state (cart is empty initially)
   const [all_product,setAll_Product]=useState([]);
+  const [compareList, setCompareList] = useState([]);//ids of products selected for AI comparison (max 3)
+
+  const toggleCompare = (id) => {
+    setCompareList((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 3) {
+        alert("You can compare up to 3 products at a time");
+        return prev;
+      }
+      return [...prev, id];
+    });
+  };
+
+  const clearCompare = () => setCompareList([]);
 
  useEffect(() => {
 
@@ -95,6 +109,9 @@ const ShopContextProvider = (props) => {//This is a wrapper component Everything
     cartItems,
     addToCart,
     removeFromCart,
+    compareList,
+    toggleCompare,
+    clearCompare,
   };//These are the things(data and fns) I want to share globally through context
 
   return (

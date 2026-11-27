@@ -48,9 +48,8 @@ const ProductDisplay = (props) => {
         </div>
 
         <div className="productdisplay-right-description">
-          A lightweight, usually knitted, pullover shirt, close-fitting and
-          with a round neckline and short sleeves, worn as an undershirt or
-          outer garment.
+          {product.description ||
+            "A lightweight, usually knitted, pullover shirt, close-fitting and with a round neckline and short sleeves, worn as an undershirt or outer garment."}
         </div>
 
         <div className="productdisplay-right-size">

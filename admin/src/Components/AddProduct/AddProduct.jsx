@@ -9,8 +9,39 @@ const AddProduct = () => {
         image: "",
         category: "women",
         new_price: "",
-        old_price: ""
+        old_price: "",
+        description: ""
     });
+  const [keywords, setKeywords] = useState("");//only used as hints for the AI, not saved with the product
+  const [generating, setGenerating] = useState(false);
+
+  const generateDescription = async () => {
+    if (!productDetails.name.trim()) {
+      alert("Enter the product title first");
+      return;
+    }
+    setGenerating(true);
+    try {
+      const resp = await fetch('http://localhost:4000/api/ai/generate-description', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: productDetails.name,
+          category: productDetails.category,
+          keywords: keywords,
+        }),
+      });
+      const data = await resp.json();
+      if (data.success) {
+        setProductDetails((prev) => ({ ...prev, description: data.description }));
+      } else {
+        alert(data.error || "Could not generate a description");
+      }
+    } catch (e) {
+      alert("Could not reach the server");
+    }
+    setGenerating(false);
+  };
 
   const imagehandler=(e)=>{
     setImage(e.target.files[0]);//ab jo image select krenngai vo add ho jayega image state mai
@@ -107,6 +138,37 @@ if (responseData.success) {
           <option value="men">Men</option>
           <option value="kid">Kid</option>
         </select>
+      </div>
+
+      <div className="addproduct-itemfield">
+        <p>Keywords for AI (optional)</p>
+        <input
+          type="text"
+          value={keywords}
+          onChange={(e) => setKeywords(e.target.value)}
+          placeholder="e.g. cotton, summer, slim fit"
+        />
+      </div>
+
+      <div className="addproduct-itemfield">
+        <div className="addproduct-desc-header">
+          <p>Product description</p>
+          <button
+            type="button"
+            className="addproduct-ai-btn"
+            onClick={generateDescription}
+            disabled={generating}
+          >
+            {generating ? "Generating..." : "✨ Generate with AI"}
+          </button>
+        </div>
+        <textarea
+          value={productDetails.description}
+          onChange={changeHandler}
+          name="description"
+          rows={4}
+          placeholder="Type a description or generate one with AI. You can edit it before saving."
+        />
       </div>
 
       <div className="addproduct-itemfield">

@@ -85,3 +85,18 @@
     width: 160px;
   }
 }
+.item-compare {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 14px;
+  color: #626262;
+  cursor: pointer;
+}
+
+.item-compare input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}

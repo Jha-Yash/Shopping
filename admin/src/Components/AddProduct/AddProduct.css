@@ -30,6 +30,42 @@
   
 }
 
+/* Description textarea */
+.addproduct-itemfield textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 4px;
+  padding: 12px 15px;
+  border: 1px solid #c3c3c3;
+  outline: none;
+  color: #7b7b7b;
+  font-size: 16px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.addproduct-desc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.addproduct-ai-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #6079ff;
+  background: #f3f5ff;
+  color: #4358d6;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.addproduct-ai-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 /* Price section (old + new price side by side) */
 .addproduct-price {
   display: flex;
